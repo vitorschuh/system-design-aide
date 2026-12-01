@@ -1,0 +1,6 @@
+served/
+*.preview.svg
+*.preview.png
+*.excalidraw.bak
+.DS_Store
+__pycache__/

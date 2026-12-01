@@ -1,0 +1,174 @@
+{
+  "title": "Three-tier web application",
+  "subtitle": "Multi-AZ, ALB + ECS Fargate + Aurora, static assets on S3/CloudFront",
+  "nodes": [
+    {
+      "id": "users",
+      "icon": "users",
+      "label": "Users"
+    },
+    {
+      "id": "dns",
+      "icon": "route53",
+      "label": "Route 53"
+    },
+    {
+      "id": "cdn",
+      "icon": "cloudfront",
+      "label": "CloudFront"
+    },
+    {
+      "id": "assets",
+      "icon": "s3",
+      "label": "Static assets"
+    },
+    {
+      "id": "alb",
+      "icon": "alb",
+      "label": "Application Load Balancer"
+    },
+    {
+      "id": "app1",
+      "icon": "ecs",
+      "label": "App (Fargate)"
+    },
+    {
+      "id": "app2",
+      "icon": "ecs",
+      "label": "App (Fargate)"
+    },
+    {
+      "id": "db1",
+      "icon": "aurora",
+      "label": "Aurora primary"
+    },
+    {
+      "id": "db2",
+      "icon": "aurora",
+      "label": "Aurora replica",
+      "col": 4
+    },
+    {
+      "id": "cache",
+      "icon": "elasticache",
+      "label": "ElastiCache Redis"
+    }
+  ],
+  "groups": [
+    {
+      "id": "cloud",
+      "type": "aws-cloud",
+      "nodes": [
+        "dns",
+        "cdn",
+        "assets"
+      ],
+      "children": [
+        {
+          "id": "region",
+          "type": "region",
+          "label": "us-east-1",
+          "children": [
+            {
+              "id": "vpc",
+              "type": "vpc",
+              "nodes": [
+                "alb"
+              ],
+              "children": [
+                {
+                  "id": "az1",
+                  "type": "az",
+                  "label": "Availability Zone A",
+                  "children": [
+                    {
+                      "id": "priv1",
+                      "type": "private-subnet",
+                      "nodes": [
+                        "app1"
+                      ]
+                    },
+                    {
+                      "id": "data1",
+                      "type": "private-subnet",
+                      "label": "Data subnet",
+                      "nodes": [
+                        "db1"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "az2",
+                  "type": "az",
+                  "label": "Availability Zone B",
+                  "children": [
+                    {
+                      "id": "priv2",
+                      "type": "private-subnet",
+                      "nodes": [
+                        "app2"
+                      ]
+                    },
+                    {
+                      "id": "data2",
+                      "type": "private-subnet",
+                      "label": "Data subnet",
+                      "nodes": [
+                        "db2",
+                        "cache"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "users",
+      "to": "dns",
+      "label": "DNS"
+    },
+    {
+      "from": "users",
+      "to": "cdn",
+      "label": "HTTPS"
+    },
+    {
+      "from": "cdn",
+      "to": "assets"
+    },
+    {
+      "from": "cdn",
+      "to": "alb",
+      "label": "/api"
+    },
+    {
+      "from": "alb",
+      "to": "app1"
+    },
+    {
+      "from": "alb",
+      "to": "app2"
+    },
+    {
+      "from": "app1",
+      "to": "db1"
+    },
+    {
+      "from": "app2",
+      "to": "cache"
+    },
+    {
+      "from": "db1",
+      "to": "db2",
+      "label": "replication",
+      "style": "dashed"
+    }
+  ]
+}

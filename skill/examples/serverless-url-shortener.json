@@ -1,0 +1,36 @@
+{
+  "title": "URL shortener (serverless)",
+  "subtitle": "~1.2k writes/s peak, ~12k reads/s peak, redirects cached at CloudFront",
+  "nodes": [
+    {"id": "users", "icon": "users", "label": "Users"},
+    {"id": "cdn", "icon": "cloudfront", "label": "CloudFront"},
+    {"id": "waf", "icon": "waf", "label": "WAF"},
+    {"id": "api", "icon": "apigw", "label": "HTTP API"},
+    {"id": "shorten", "icon": "aws-lambda-lambda-function", "label": "Shorten"},
+    {"id": "resolve", "icon": "aws-lambda-lambda-function", "label": "Resolve"},
+    {"id": "table", "icon": "amazon-dynamodb-table", "label": "Links table"},
+    {"id": "stream", "icon": "kinesis", "label": "Click events"},
+    {"id": "firehose", "icon": "firehose", "label": "Firehose"},
+    {"id": "lake", "icon": "s3", "label": "Analytics lake"},
+    {"id": "athena", "icon": "athena", "label": "Athena"}
+  ],
+  "groups": [
+    {"id": "cloud", "type": "aws-cloud", "nodes": ["cdn", "waf"], "children": [
+      {"id": "region", "type": "region", "label": "us-east-1",
+       "nodes": ["api", "shorten", "resolve", "table", "stream", "firehose", "lake", "athena"]}
+    ]}
+  ],
+  "edges": [
+    {"from": "users", "to": "cdn", "label": "HTTPS"},
+    {"from": "cdn", "to": "waf"},
+    {"from": "waf", "to": "api"},
+    {"from": "api", "to": "shorten", "label": "POST /links"},
+    {"from": "api", "to": "resolve", "label": "GET /{code}"},
+    {"from": "shorten", "to": "table", "label": "PutItem"},
+    {"from": "resolve", "to": "table", "label": "GetItem"},
+    {"from": "resolve", "to": "stream", "label": "click", "style": "dashed"},
+    {"from": "stream", "to": "firehose", "style": "dashed"},
+    {"from": "firehose", "to": "lake", "style": "dashed"},
+    {"from": "athena", "to": "lake", "back": true}
+  ]
+}

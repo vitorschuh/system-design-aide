@@ -1,0 +1,4 @@
+{
+  // Excalidraw extension (pomdtr.excalidraw-editor): library shown in the editor sidebar
+  "excalidraw.workspaceLibraryPath": "libraries/aws-official.excalidrawlib"
+}
