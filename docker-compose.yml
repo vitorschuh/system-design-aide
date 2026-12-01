@@ -1,21 +1,19 @@
 services:
   excalidraw:
-    build: ./docker
-    image: system-design-aide/excalidraw:local
+    image: excalidraw/excalidraw:latest
     container_name: excalidraw
     ports:
       - "5050:80"
     restart: unless-stopped
 
-  # Serves libraries/ and the diagrams opened via open_diagram.py, with CORS,
-  # so the Excalidraw app can load them through #url= / #addLibrary= hashes.
+  # Serves the diagrams opened via open_diagram.py (served/), with CORS,
+  # so the Excalidraw app can load them through the #url= hash.
   excalidraw-files:
     image: nginx:alpine
     container_name: excalidraw-files
     ports:
       - "5051:80"
     volumes:
-      - ./libraries:/usr/share/nginx/html/libraries:ro
       - ./served:/usr/share/nginx/html/diagrams:ro
       - ./nginx-files.conf:/etc/nginx/conf.d/default.conf:ro
     restart: unless-stopped

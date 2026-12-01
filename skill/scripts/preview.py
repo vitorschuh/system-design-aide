@@ -2,7 +2,8 @@
 """Render a .excalidraw scene to SVG (and PNG on macOS via qlmanage) for a quick visual check.
 
 Usage: preview.py DIAGRAM.excalidraw [-o OUT.svg] [--png]
-Approximate renderer: rectangles, polygons/lines, arrows, text. Good enough to review layout.
+Approximate renderer: rectangles, lines/arrows, images (icons), text. Good enough to review layout;
+for pixel-exact checks screenshot the real app (see SKILL.md).
 """
 import argparse
 import json
@@ -48,6 +49,10 @@ def render(scene):
                 me = ' marker-end="url(#ah)"' if e.get("endArrowhead") else ""
                 out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%s"%s%s%s/>'
                            % (pts, col(e["strokeColor"]), e["strokeWidth"], dash, ms, me))
+        elif e["type"] == "image":
+            f = scene.get("files", {}).get(e.get("fileId"), {})
+            out.append('<image x="%s" y="%s" width="%s" height="%s" href="%s"/>'
+                       % (e["x"], e["y"], e["width"], e["height"], f.get("dataURL", "")))
         elif e["type"] == "text":
             anchor = {"left": "start", "center": "middle", "right": "end"}[e.get("textAlign", "left")]
             tx = e["x"] + {"start": 0, "middle": e["width"] / 2, "end": e["width"]}[anchor]
@@ -56,7 +61,7 @@ def render(scene):
                 bg = ""
                 if e.get("containerId"):
                     bg = ' paint-order="stroke" stroke="#fff" stroke-width="4"'
-                out.append('<text x="%s" y="%s" font-family="Helvetica, Arial" font-size="%s" fill="%s" '
+                out.append('<text x="%s" y="%s" font-family="Chalkboard SE, Comic Sans MS, cursive" font-size="%s" fill="%s" '
                            'text-anchor="%s"%s>%s</text>' % (tx, e["y"] + lh * (i + 0.8), e["fontSize"],
                                                               e["strokeColor"], anchor, bg, escape(line)))
     out.append("</svg>")

@@ -4,3 +4,4 @@ served/
 *.excalidraw.bak
 .DS_Store
 __pycache__/
+*.screenshot.png

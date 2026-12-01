@@ -3,7 +3,8 @@
 
 Usage: validate.py FILE [FILE...]
 Checks: unique ids, required fields, arrow bindings point at live elements and are
-back-referenced in boundElements, bound text containers exist, image fileIds exist in files.
+back-referenced in boundElements, bound text containers exist, image fileIds exist in files,
+texts use Excalifont, elbow arrows are axis-aligned.
 """
 import json
 import sys
@@ -41,6 +42,14 @@ def check(path):
         for b in e.get("boundElements") or []:
             if b["id"] not in by:
                 errs.append("%s boundElements -> missing %s" % (e["id"], b["id"]))
+        if e["type"] == "text" and e.get("fontFamily") != 5:
+            errs.append("text %s not Excalifont (fontFamily %s)" % (e["id"], e.get("fontFamily")))
+        if e["type"] == "arrow" and e.get("elbowed"):
+            pts = e["points"]
+            for a, b in zip(pts, pts[1:]):
+                if abs(a[0] - b[0]) > 0.5 and abs(a[1] - b[1]) > 0.5:
+                    errs.append("elbow arrow %s has a diagonal segment" % e["id"])
+                    break
         if e["type"] == "image" and e.get("fileId") not in data.get("files", {}):
             errs.append("image %s fileId missing" % e["id"])
     return errs

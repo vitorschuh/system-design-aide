@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""Open a .excalidraw file in the local Excalidraw (Docker) with the AWS library preinstalled.
+"""Open a .excalidraw file in the local Excalidraw (Docker).
 
 Usage:
-  open_diagram.py DIAGRAM.excalidraw          # publish + open http://localhost:5050 with scene + library
-  open_diagram.py --install-library           # only (re)install the AWS library in the browser
+  open_diagram.py DIAGRAM.excalidraw          # publish + open http://localhost:5050 with the scene
   open_diagram.py --pull DIAGRAM.excalidraw   # copy back the newest ~/Downloads/<name>*.excalidraw
-                                              # (what "Save to disk" in the browser produces)
+                                              # (what "Menu > Save to..." in the browser produces)
   --print-url                                 # print the URL instead of opening the browser
 
-How it works: the repo's docker-compose runs the Excalidraw app on :5050 (patched to accept
-libraries from localhost) and a static file server on :5051 that serves libraries/ and served/.
-The diagram is copied into served/ and loaded via  #url=  ; the library via  ?addLibrary= .
-Browser edits live in the browser (localStorage) until saved back with "Save to disk" + --pull.
+How it works: the repo's docker-compose runs the official Excalidraw app on :5050 and a static
+file server (CORS) on :5051 serving served/. The diagram is copied into served/ and loaded via
+#url= . Browser edits live in the browser (localStorage) until saved back with Save to + --pull.
 """
 import argparse
 import hashlib
@@ -29,7 +27,6 @@ SERVED = REPO / "served"
 MANIFEST = SERVED / "manifest.json"
 APP = "http://localhost:5050"
 FILES = "http://localhost:5051"
-LIB_URL = FILES + "/libraries/aws-official.excalidrawlib"
 
 
 def up(url, timeout=2):
@@ -41,13 +38,13 @@ def up(url, timeout=2):
 
 
 def ensure_services():
-    if up(APP) and up(FILES + "/libraries/"):
+    if up(APP) and up(FILES + "/diagrams/"):
         return
     print("starting excalidraw containers...", file=sys.stderr)
     subprocess.run(["docker", "compose", "-f", str(REPO / "docker-compose.yml"), "up", "-d", "--build"],
                    check=True)
     for _ in range(30):
-        if up(APP) and up(FILES + "/libraries/"):
+        if up(APP) and up(FILES + "/diagrams/"):
             return
         time.sleep(1)
     sys.exit("excalidraw services did not come up on :5050/:5051")
@@ -74,11 +71,8 @@ def publish(src: Path) -> str:
     return name
 
 
-def app_url(served_name=None, with_library=True):
-    q = "?addLibrary=" + urllib.parse.quote(LIB_URL, safe="") if with_library else ""
-    h = "#url=" + urllib.parse.quote("%s/diagrams/%s?t=%d" % (FILES, served_name, time.time()), safe="") \
-        if served_name else ""
-    return APP + "/" + q + h
+def app_url(served_name):
+    return APP + "/#url=" + urllib.parse.quote("%s/diagrams/%s?t=%d" % (FILES, served_name, time.time()), safe="")
 
 
 def open_url(url, print_only):
@@ -108,9 +102,7 @@ def pull(src: Path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("diagram", nargs="?")
-    ap.add_argument("--install-library", action="store_true")
     ap.add_argument("--pull", action="store_true")
-    ap.add_argument("--no-library", action="store_true", help="do not pass ?addLibrary")
     ap.add_argument("--print-url", action="store_true")
     args = ap.parse_args()
 
@@ -119,12 +111,10 @@ def main():
             sys.exit("--pull needs the diagram path")
         return pull(Path(args.diagram))
     ensure_services()
-    if args.install_library:
-        return open_url(app_url(None, True), args.print_url)
     if not args.diagram:
         ap.error("diagram path required")
     served = publish(Path(args.diagram))
-    open_url(app_url(served, not args.no_library), args.print_url)
+    open_url(app_url(served), args.print_url)
 
 
 if __name__ == "__main__":

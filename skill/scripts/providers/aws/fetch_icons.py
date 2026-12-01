@@ -6,11 +6,11 @@ Usage:
   fetch_icons.py --zip PATH      # use an already-downloaded package zip
   fetch_icons.py --url URL       # explicit package URL
 
-Output (relative to the skill dir):
-  assets/icons/service/<slug>.svg    Architecture-Service icons (64px set)
-  assets/icons/resource/<slug>.svg   Resource icons (48px, light variant)
-  assets/icons/group/<slug>.svg      Architecture-Group icons (32px, light variant)
-  assets/icon-index.json             {"package": ..., "icons": {slug: {...}}, "aliases": {alias: slug}}
+Output (relative to the skill dir), paths in the index are relative to assets/icons/aws/:
+  assets/icons/aws/service/<slug>.svg    Architecture-Service icons (64px set)
+  assets/icons/aws/resource/<slug>.svg   Resource icons (48px, light variant)
+  assets/icons/aws/group/<slug>.svg      Architecture-Group icons (32px, light variant)
+  assets/icons/aws/index.json            {"package", "icons": {slug: {...}}, "aliases": {alias: slug}}
 
 SVGs are copied unmodified. Stdlib only.
 """
@@ -24,9 +24,9 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parent.parent
-ICON_DIR = SKILL_DIR / "assets" / "icons"
-INDEX_PATH = SKILL_DIR / "assets" / "icon-index.json"
+SKILL_DIR = Path(__file__).resolve().parents[3]
+ICON_DIR = SKILL_DIR / "assets" / "icons" / "aws"
+INDEX_PATH = ICON_DIR / "index.json"
 ICONS_PAGE = "https://aws.amazon.com/architecture/icons/"
 UA = {"User-Agent": "Mozilla/5.0 (aws-icon-fetcher)"}
 
@@ -159,8 +159,9 @@ def main():
     args = ap.parse_args()
 
     zf, package = load_zip(args)
-    if ICON_DIR.exists():
-        shutil.rmtree(ICON_DIR)
+    for kind in ("service", "resource", "group"):
+        if (ICON_DIR / kind).exists():
+            shutil.rmtree(ICON_DIR / kind)
     icons, aliases = {}, {}
 
     for info in zf.infolist():
@@ -182,7 +183,7 @@ def main():
             "name": name.replace("-", " "),
             "kind": kind,
             "category": cat.replace("-", " "),
-            "path": str(out.relative_to(SKILL_DIR)),
+            "path": str(out.relative_to(ICON_DIR)),
         }
 
     # Derived aliases: vendor-stripped names (services win over resources).

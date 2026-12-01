@@ -1,7 +1,7 @@
 # AWS architecture diagram conventions
 
 Sources: AWS Architecture Icons package & deck (aws.amazon.com/architecture/icons), AWS4 shape
-set colours. These are what `aws_style.py` implements.
+set colours. These are what `scripts/providers/aws/styles.py` implements; icons in `assets/icons/aws/`.
 
 ## Nesting order (outer → inner)
 `AWS Cloud` → (`AWS Account`) → `Region` → `VPC` → `Availability Zone` → `Public/Private subnet`
@@ -21,7 +21,7 @@ set colours. These are what `aws_style.py` implements.
   SaaS stay **outside** `AWS Cloud`, on the left (inbound) or right (outbound integrations).
 
 ## Group styles
-| Group | Border | Line | Fill | Corner icon |
+| Group (`type`) | Border | Line | Fill | Corner icon |
 |---|---|---|---|---|
 | AWS Cloud | #232F3E | solid | — | AWS logo |
 | AWS Account | #CD2264 | solid | — | account |
