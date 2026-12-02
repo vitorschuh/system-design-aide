@@ -5,3 +5,4 @@ served/
 .DS_Store
 __pycache__/
 *.screenshot.png
+diagrams/*-icon-palette.excalidraw

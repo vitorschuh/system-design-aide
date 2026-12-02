@@ -39,7 +39,9 @@ Providers available: see `assets/icons/*/` (today: `aws`). Before writing a spec
      (headless Chrome) → Read the PNG. Fix: wrong nesting, arrows crossing icons or overlapping,
      cramped areas → adjust `col`/`row`/`stack`/`back` in the spec and rebuild. (No Chrome →
      `scripts/preview.py <file> --png`, approximate.) Delete the PNGs afterwards.
-7. **Open:** `scripts/open_diagram.py <file>` (loads it at localhost:5050; press Shift+1 to fit).
+7. **Open:** `scripts/open_diagram.py <file>` (loads it at localhost:5050; press Shift+1 to fit). It also
+   opens the **official-icon palette** in a second tab (127.0.0.1:5050, a different origin so it can't
+   overwrite the diagram) — works from any project folder; tell the user it's there for manual work.
    VS Code alternative: `code <file>` (Excalidraw extension).
 8. **Reply** with: file path, assumptions, components with the *why*, key trade-offs,
    bottlenecks / scaling path, next steps. Tight.
@@ -58,10 +60,14 @@ Providers available: see `assets/icons/*/` (today: `aws`). Before writing a spec
 - After editing, `open_diagram.py <file>` again; the browser asks to replace the canvas — expected.
 
 ## Manual editing tips for the user
-There is no icon library (Excalidraw libraries can't hold images). To add icons by hand: copy-paste
-an existing node (Cmd+C/V keeps icon + name), or drag an SVG from
-`~/dev/system-design-aide/skill/assets/icons/<provider>/` onto the canvas and add a text below
-(Excalifont is the default font in generated files) — or just ask the agent.
+There is no Excalidraw *library* with the official icons: libraries can't hold images (inserting a
+library item passes no file data), and a vector-converted library was tried and dropped. Instead
+`open_diagram.py` opens the **icon palette** next to every diagram (`--no-palette` to skip;
+`scripts/build_palette.py [provider] --open` for the palette alone): all official icons of the providers
+used, labelled and grouped by category, same 48px icon + Excalifont label as generated nodes.
+User: select an icon+label in the palette tab, Cmd+C, Cmd+V into the diagram.
+Also: copy-paste an existing node, or drag an SVG from `skill/assets/icons/<provider>/`.
+Any old library in the Library sidebar (vector conversions) isn't the official icons; clear it there.
 
 ## Environment (one-time, done on this machine)
 - Repo `~/dev/system-design-aide` (README explains everything).

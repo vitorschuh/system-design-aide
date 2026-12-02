@@ -15,6 +15,7 @@ skill/                          -> symlinked as ~/.claude/skills/system-design
     routing.py                  orthogonal router: spread ports, lanes, obstacle avoidance
     edit_diagram.py             incremental edits that keep manual changes
     find_icon.py                fuzzy icon search across providers
+    build_palette.py            all official icons as a copy-paste palette scene
     open_diagram.py             open in the local Excalidraw (+ --pull browser edits back)
     screenshot.py               real render via headless Chrome (for checking layouts)
     validate.py / preview.py    structural checks / approximate SVG preview
@@ -44,8 +45,11 @@ Evolving a diagram:
 - **Browser**: edit freely; to persist use *Menu → Save to…* (lands in `~/Downloads`), then
   "puxa minhas edições" (`open_diagram.py --pull FILE`).
 - **VS Code**: `code FILE` edits the file directly.
-- Adding icons by hand: copy-paste an existing node, or drag an SVG from `skill/assets/icons/aws/`.
-  (No Excalidraw library: libraries can't hold images, and the official SVGs are the point.)
+- Adding icons by hand: `open_diagram.py` opens the **icon palette** (all official icons, labelled,
+  by category) in a second tab at `127.0.0.1:5050` (other origin, so it can't clobber your diagram's
+  autosave). Cmd+C an icon there, Cmd+V into your diagram. Works from any project folder; `--no-palette`
+  skips it, `build_palette.py aws --open` opens just the palette. (No Library-sidebar `.excalidrawlib`:
+  libraries can't hold images, and the official SVGs are the point.)
 
 ## Updating icons / adding providers
 ```sh
