@@ -6,6 +6,11 @@ Usage:
   open_diagram.py --pull DIAGRAM.excalidraw   # copy back the newest ~/Downloads/<name>*.excalidraw
                                               # (what "Menu > Save to..." in the browser produces)
   --print-url                                 # print the URL instead of opening the browser
+  --no-palette                                # don't open the icon palette tab next to the diagram
+
+The official-icon palette (all icons of the providers the diagram uses, built by build_palette.py)
+opens in a second tab on http://127.0.0.1:5050: another origin than localhost:5050, so its
+autosaved scene can't overwrite the diagram's. Cmd+C an icon there, Cmd+V into the diagram.
 
 How it works: the repo's docker-compose runs the official Excalidraw app on :5050 and a static
 file server (CORS) on :5051 serving served/. The diagram is copied into served/ and loaded via
@@ -75,6 +80,31 @@ def app_url(served_name):
     return APP + "/#url=" + urllib.parse.quote("%s/diagrams/%s?t=%d" % (FILES, served_name, time.time()), safe="")
 
 
+def diagram_providers(src: Path):
+    """Providers whose icons the diagram uses (from node customData); aws if none can be told."""
+    provs = set()
+    for e in json.loads(src.read_text()).get("elements", []):
+        ref = ((e.get("customData") or {}).get("sda") or {}).get("icon", "")
+        if ":" in ref:
+            provs.add(ref.split(":")[0])
+    return sorted(provs) or ["aws"]
+
+
+def palette_url(provider):
+    """Build (if missing/stale) served/<provider>-icon-palette.excalidraw; URL on the 2nd origin."""
+    import build_palette
+    import exlib
+    name = "%s-icon-palette.excalidraw" % provider
+    out = SERVED / name
+    idx = exlib.ICONS_DIR / provider / "index.json" if hasattr(exlib, "ICONS_DIR") else None
+    stale = (not out.exists() or Path(build_palette.__file__).stat().st_mtime > out.stat().st_mtime
+             or (idx and idx.exists() and idx.stat().st_mtime > out.stat().st_mtime))
+    if stale:
+        SERVED.mkdir(exist_ok=True)
+        out.write_text(json.dumps(build_palette.build(provider)))
+    return "http://127.0.0.1:5050/#url=" + urllib.parse.quote("%s/diagrams/%s?t=%d" % (FILES, name, time.time()), safe="")
+
+
 def open_url(url, print_only):
     print(url)
     if not print_only:
@@ -104,6 +134,7 @@ def main():
     ap.add_argument("diagram", nargs="?")
     ap.add_argument("--pull", action="store_true")
     ap.add_argument("--print-url", action="store_true")
+    ap.add_argument("--no-palette", action="store_true")
     args = ap.parse_args()
 
     if args.pull:
@@ -115,6 +146,9 @@ def main():
         ap.error("diagram path required")
     served = publish(Path(args.diagram))
     open_url(app_url(served), args.print_url)
+    if not args.no_palette:
+        for prov in diagram_providers(Path(args.diagram)):
+            open_url(palette_url(prov), args.print_url)
 
 
 if __name__ == "__main__":

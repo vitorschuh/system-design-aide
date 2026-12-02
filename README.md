@@ -82,8 +82,11 @@ The skill then:
 | Browser | Edit at `localhost:5050`. To persist, use *Menu → Save to…* (it lands in `~/Downloads`), then ask *"pull my browser edits"*. |
 | VS Code | `code docs/architecture/<name>.excalidraw` edits the file directly. |
 
-To add icons by hand, copy-paste an existing node, or drag an SVG from `skill/assets/icons/aws/`
-onto the canvas. Excalidraw libraries can't hold images, so there is no icon library.
+To add icons by hand, `open_diagram.py` opens an **icon palette** (every official icon, labelled and grouped by
+category) in a second tab at `127.0.0.1:5050`. That is a different origin from `localhost:5050`, so the palette
+cannot overwrite your diagram's autosave. Select an icon, Cmd+C, then Cmd+V into your diagram. Pass `--no-palette`
+to skip it, or run `build_palette.py aws --open` for the palette alone. Excalidraw libraries can't hold images, so
+there is no icon library.
 
 ## Example
 
@@ -135,7 +138,8 @@ The agent drives these scripts, and you can also run them directly. They live in
 | `build_diagram.py SPEC -o OUT` | spec → `.excalidraw` (layout, provider groups, elbow arrows) |
 | `edit_diagram.py FILE list\|add-node\|add-edge\|remove\|remove-edge\|relabel` | incremental edits that keep manual changes |
 | `find_icon.py QUERY…` | fuzzy icon search (`find_icon.py "api gateway" kafka`) |
-| `open_diagram.py FILE` / `--pull FILE` | open in the local Excalidraw, or copy browser edits back |
+| `open_diagram.py FILE` / `--pull FILE` | open in the local Excalidraw (plus the icon palette tab), or copy browser edits back |
+| `build_palette.py [PROVIDER] [--open]` | build and open the copy-paste palette of all official icons |
 | `screenshot.py FILE` | PNG of the real Excalidraw rendering (headless Chrome) |
 | `validate.py FILE…` | structural checks (bindings, files, fonts, orthogonal arrows) |
 | `providers/aws/fetch_icons.py` | refresh icons from the latest AWS icon package |
